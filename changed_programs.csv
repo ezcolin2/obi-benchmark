@@ -1,0 +1,10 @@
+generictracer,obi_handle_buf_with_args,5242,6359
+generictracer,obi_handle_buf_with_args_legacy,4869,5935
+generictracer,obi_socket_flt_buf,529,1719
+gotracer,obi_handle_buf_with_args,5242,6359
+gotracer,obi_handle_buf_with_args_legacy,4869,5935
+gotracer,obi_uprobe_cryptoTlsReadRet,1348,2488
+gotracer,obi_uprobe_cryptoTlsWrite,5344,7631
+gotracer,obi_uprobe_netFdReadRet,1504,2630
+gotracer,obi_uprobe_netFdWrite,1674,2826
+tpinjector,obi_packet_extender,2644,4827
