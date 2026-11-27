@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 
@@ -83,6 +84,7 @@ func load(path, name string, size int) variant {
 
 func main() {
 	repeat := flag.Int("repeat", 100000, "executions per sample")
+	objects := flag.String("objects", "/bench/work", "directory containing base.o and head.o")
 	samples := flag.Int("samples", 7, "samples per input and variant")
 	flag.Parse()
 	if *repeat < 1 || *samples < 1 {
@@ -90,7 +92,7 @@ func main() {
 	}
 	variants := []variant{}
 	for _, n := range []int{0, 1, 2, 4, 8, 12, 16} {
-		variants = append(variants, load("/bench/work/base.o", "base", n), load("/bench/work/head.o", "head", n))
+		variants = append(variants, load(filepath.Join(*objects, "base.o"), "base", n), load(filepath.Join(*objects, "head.o"), "head", n))
 	}
 	defer func() {
 		for _, v := range variants {
@@ -100,7 +102,7 @@ func main() {
 	writer := csv.NewWriter(os.Stdout)
 	defer writer.Flush()
 	_ = writer.Write([]string{"variant", "extra_methods", "input", "sample", "ns_per_run", "translated_insns", "processed_insns", "repeat"})
-	cases := []struct{ name, payload string }{{"GET", "GET /x HTTP/1.1"}, {"UNDEFINED", "UNDEFINED /x HTTP/1.1"}, {"PURGE", "PURGE /x HTTP/1.1"}}
+	cases := []struct{ name, payload string }{{"GET", "GET /x HTTP/1.1"}, {"UNDEFINED", "UNDEFINED /x HTTP/1.1"}, {"PURGE", "PURGE /x HTTP/1.1"}, {"redis", "*2\r\n$3\r\nGET\r\n$9\r\nbenchmark\r\n"}, {"mysql", "\x09\x00\x00\x00\x03SELECT 1"}}
 	for sample := 1; sample <= *samples; sample++ {
 		for _, c := range cases {
 			for _, v := range variants {
